@@ -61,6 +61,12 @@ fun MainScreen(
     val doubleColumnDisplay = uiState.doubleColumnDisplay || isWideLayout
     val confirmRemove = uiState.confirmRemove
     val shareQRCodeBitmap = uiState.shareQRCodeBitmap
+    val selectedGroupState by remember(uiState.selectedGroupId, mainViewModel) {
+        mainViewModel.serverGroupState(uiState.selectedGroupId)
+    }.collectAsStateWithLifecycle()
+    val selectedServerName = selectedGroupState.rows
+        .firstOrNull { it.guid == selectedGuid }
+        ?.remarks
 
     val isDarkTheme = LocalDarkTheme.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -206,6 +212,15 @@ fun MainScreen(
                                 end = innerPadding.calculateEndPadding(layoutDirection)
                             )
                     ) {
+                        ConnectionSummaryCard(
+                            isRunning = isRunning,
+                            statusText = displayText,
+                            selectedServerName = selectedServerName,
+                            serverCount = selectedGroupState.rows.size,
+                            onToggleService = { onAction(MainAction.ToggleService) },
+                            onUpdateSubscriptions = { onAction(MainAction.UpdateSubscriptions) },
+                            onCheckForUpdate = { onNavigate(MainDestination.CheckUpdate) },
+                        )
                         if (groups.size > 1) {
                             GroupTabBar(
                                 groups = groups,

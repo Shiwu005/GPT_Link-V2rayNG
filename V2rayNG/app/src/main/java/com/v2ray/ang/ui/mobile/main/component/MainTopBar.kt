@@ -51,7 +51,7 @@ fun MainTopBar(
     val maxMenuHeight = LocalConfiguration.current.screenHeightDp.dp - statusBarHeight - navBarHeight - 20.dp
 
     AppTopBar(
-        title = stringResource(R.string.title_server),
+        title = stringResource(R.string.app_brand_name),
         onBackClick = {},
         isLoading = isLoading,
         isSearchActive = showSearch,
