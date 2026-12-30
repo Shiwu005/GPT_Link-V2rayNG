@@ -237,6 +237,7 @@ fun MainScreen(
                                 selectedGuid = selectedGuid,
                                 locateTarget = uiState.locateTarget,
                                 doubleColumnDisplay = doubleColumnDisplay,
+                                wideLayout = isWideLayout,
                                 searchQuery = searchQuery,
                                 onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
                                 onEditServer = { guid, profile -> onAction(MainAction.EditServer(guid, profile)) },

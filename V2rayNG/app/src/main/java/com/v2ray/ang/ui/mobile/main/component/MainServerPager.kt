@@ -149,6 +149,7 @@ fun GroupPagerPage(
     selectedGuid: String?,
     locateTarget: LocateTarget?,
     doubleColumnDisplay: Boolean,
+    wideLayout: Boolean = false,
     searchQuery: String,
     onSelectServer: (String) -> Unit,
     onEditServer: (String, ProfileItem) -> Unit,
@@ -185,6 +186,7 @@ fun GroupPagerPage(
         locateTarget = groupLocateTarget,
         canReorder = canReorder,
         doubleColumnDisplay = doubleColumnDisplay,
+        wideLayout = wideLayout,
         actions = actions,
         onLocateHandled = { groupLocateTarget?.let { mainViewModel.onAction(MainAction.LocateHandled(it)) } },
         onMoveServer = { from, to ->
@@ -209,6 +211,7 @@ private fun ServerListPage(
     locateTarget: LocateTarget?,
     canReorder: Boolean,
     doubleColumnDisplay: Boolean,
+    wideLayout: Boolean,
     actions: ServerRowActions,
     onLocateHandled: () -> Unit,
     onMoveServer: (String, String) -> Unit,
@@ -230,7 +233,11 @@ private fun ServerListPage(
         LocateTargetEffect(locateTarget, rows, gridState, onLocateHandled)
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = if (wideLayout) {
+                GridCells.Adaptive(minSize = 260.dp)
+            } else {
+                GridCells.Fixed(2)
+            },
             state = gridState,
             modifier = Modifier
                 .fillMaxSize()
