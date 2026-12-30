@@ -56,7 +56,6 @@ internal val primaryDrawerItems = listOf(
 )
 
 internal val drawerItems = primaryDrawerItems + listOf(
-    MainDestination.Promotion,
     MainDestination.Logcat,
     MainDestination.CheckUpdate,
     MainDestination.BackupRestore,
@@ -101,7 +100,7 @@ fun MainDrawerContent(drawerState: DrawerState, onNavigate: (MainDestination) ->
                         }
                     )
                     Text(
-                        text = stringResource(R.string.app_name),
+                        text = stringResource(R.string.app_brand_name),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -120,3 +119,4 @@ fun MainDrawerContent(drawerState: DrawerState, onNavigate: (MainDestination) ->
         }
     }
 }
+
