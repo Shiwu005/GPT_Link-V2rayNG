@@ -1,0 +1,70 @@
+name: Build GPT_Link V2ray Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug:
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: "30.0.16248370"
+      LIBV2RAY_TAG: "v26.12.22"
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;37.0.0" "ndk;$NDK_VERSION"
+
+      - name: Build HEV tunnel libraries
+        shell: bash
+        run: |
+          bash compile-hevtun.sh
+          rm -rf V2rayNG/app/libs
+          mkdir -p V2rayNG/app/libs
+          cp -R libs/* V2rayNG/app/libs/
+
+      - name: Download matching Xray AAR
+        shell: bash
+        run: |
+          mkdir -p V2rayNG/app/libs
+          curl --fail --location --retry 3 \
+            "https://github.com/2dust/AndroidLibXrayLite/releases/download/$LIBV2RAY_TAG/libv2ray.aar" \
+            --output V2rayNG/app/libs/libv2ray.aar
+
+      - name: Assemble Play Store debug APK
+        shell: bash
+        run: |
+          cd V2rayNG
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew :app:assemblePlaystoreDebug --no-daemon -PNDK_VERSION="$NDK_VERSION"
+
+      - name: Upload universal APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GPT_Link-V2ray-debug
+          path: V2rayNG/app/build/outputs/apk/playstore/debug/*universal*.apk
+          if-no-files-found: error
